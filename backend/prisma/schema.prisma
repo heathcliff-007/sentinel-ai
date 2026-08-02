@@ -1,0 +1,98 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ── Users ─────────────────────────────────────────────────────────────────────
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  assets       Asset[]
+  auditLogs    AuditLog[]
+}
+
+// ── Assets ────────────────────────────────────────────────────────────────────
+
+model Asset {
+  id              String      @id @default(cuid())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  owner           String
+  environment     String      // PRODUCTION | STAGING | DEVELOPMENT
+  criticality     String      // LOW | MEDIUM | HIGH | CRITICAL
+  internetExposed Boolean     @default(false)
+  os              String?
+  // JSON array: [{ name: string, version: string }]
+  products        String      @default("[]")
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  findings        Finding[]
+}
+
+// ── Vulnerabilities ───────────────────────────────────────────────────────────
+
+model Vulnerability {
+  id               String    @id @default(cuid())
+  cveId            String    @unique
+  description      String
+  cvssScore        Float?
+  cvssVector       String?
+  cvssVersion      String?
+  severity         String    // NONE | LOW | MEDIUM | HIGH | CRITICAL
+  published        DateTime
+  modified         DateTime
+  // JSON array: [{ vendor: string, product: string, versionRange: string }]
+  affectedProducts String    @default("[]")
+  kevStatus        Boolean   @default(false)
+  kevDueDate       DateTime?
+  kevNotes         String?
+  sourceUrl        String
+  lastRefreshed    DateTime  @default(now())
+  dataSource       String    @default("DEMO") // DEMO | NVD | MANUAL
+  findings         Finding[]
+}
+
+// ── Findings ──────────────────────────────────────────────────────────────────
+
+model Finding {
+  id                  String        @id @default(cuid())
+  assetId             String
+  asset               Asset         @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  vulnerabilityId     String
+  vulnerability       Vulnerability @relation(fields: [vulnerabilityId], references: [id], onDelete: Cascade)
+  riskScore           Float
+  priority            String        // P1 | P2 | P3
+  matchConfidence     String        // EXACT | APPROXIMATE
+  matchedProduct      String
+  matchedVersion      String?
+  status              String        @default("OPEN") // OPEN | IN_PROGRESS | MITIGATED | ACCEPTED_RISK
+  recommendation      String
+  // JSON object: breakdown of risk score components
+  calculationBreakdown String       @default("{}")
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@unique([assetId, vulnerabilityId])
+}
+
+// ── Audit Log ────────────────────────────────────────────────────────────────
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action    String   // LOGIN | IMPORT_ASSETS | FINDING_STATUS_CHANGE | REPORT_GENERATED
+  detail    String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+}
