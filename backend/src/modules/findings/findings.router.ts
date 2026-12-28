@@ -33,7 +33,7 @@ findingsRouter.get('/', async (req, res, next) => {
 
 findingsRouter.get('/:id', async (req, res, next) => {
   try {
-    res.json(await getFinding((req as AuthenticatedRequest).userId, req.params.id))
+    res.json(await getFinding((req as AuthenticatedRequest<{ id: string }>).userId, req.params.id))
   } catch (err) {
     next(err)
   }
