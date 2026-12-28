@@ -53,14 +53,7 @@ export function createApp() {
     res.json({ status: 'ok', timestamp: new Date().toISOString(), version: '1.0.0' })
   })
 
-  // ── Routes ──────────────────────────────────────────────────────────────────
-  app.use('/api/auth', authRouter)
-  app.use('/api/assets', assetsRouter)
-  app.use('/api/vulnerabilities', vulnRouter)
-  app.use('/api/findings', findingsRouter)
-  app.use('/api/reports', reportsRouter)
-
-  // ── Serve CSV template ──────────────────────────────────────────────────────
+  // ── CSV template (must come before the authenticated /api/assets routes) ──────────────────────────────────────────────────────
   app.get('/api/assets/template.csv', (_req, res) => {
     res.setHeader('Content-Type', 'text/csv')
     res.setHeader('Content-Disposition', 'attachment; filename="sentinel-asset-template.csv"')
@@ -73,6 +66,13 @@ export function createApp() {
       ].join('\n'),
     )
   })
+
+  // ── Routes ──────────────────────────────────────────────────────────────────
+  app.use('/api/auth', authRouter)
+  app.use('/api/assets', assetsRouter)
+  app.use('/api/vulnerabilities', vulnRouter)
+  app.use('/api/findings', findingsRouter)
+  app.use('/api/reports', reportsRouter)
 
   // ── 404 ─────────────────────────────────────────────────────────────────────
   app.use((_req, res) => {

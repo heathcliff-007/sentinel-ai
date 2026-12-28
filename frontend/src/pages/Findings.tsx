@@ -59,7 +59,7 @@ export function Findings() {
   const [error, setError] = useState('')
   const [filterPriority, setFilterPriority] = useState('')
   const [filterStatus, setFilterStatus] = useState('')
-  const [search, setSearch] = useState('')
+  const [, setSearch] = useState('')
   const [searchInput, setSearchInput] = useState('')
 
   const load = (p?: string, s?: string, q?: string) => {

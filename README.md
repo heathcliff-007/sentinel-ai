@@ -203,6 +203,7 @@ cp .env.example .env
 # 3. Install backend dependencies
 cd backend
 npm install
+npx prisma generate
 
 # 4. Set up database and seed demo data
 npm run db:push
