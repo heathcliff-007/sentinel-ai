@@ -9,7 +9,7 @@ services:
       - '4000:4000'
     environment:
       - DATABASE_URL=file:/app/data/sentinel.db
-      - JWT_SECRET=${JWT_SECRET:-change-this-in-production-minimum-32-chars}
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in .env to a random string of at least 32 characters}
       - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-7d}
       - NODE_ENV=${NODE_ENV:-development}
       - NVD_API_KEY=${NVD_API_KEY:-}

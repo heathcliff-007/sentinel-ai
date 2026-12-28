@@ -193,8 +193,8 @@ Every finding includes a full breakdown of each component so analysts can challe
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/DivineSage01/sentinel.git
-cd sentinel
+git clone https://github.com/heathcliff-007/sentinel-ai.git
+cd sentinel-ai
 
 # 2. Copy environment variables
 cp .env.example .env
@@ -280,7 +280,7 @@ npm run test:watch    # watch mode
 npm run test:coverage # coverage report
 ```
 
-The test suite covers the risk scoring engine (`src/tests/risk.engine.test.ts`) with 7 test cases including boundary conditions, KEV override logic, and weighted sum validation.
+The test suite covers the risk scoring engine (`src/tests/risk.engine.test.ts`) with 8 test cases including boundary conditions, KEV override logic, and weighted sum validation.
 
 ---
 
