@@ -57,7 +57,9 @@ export function FindingDetail() {
   if (error) return <ErrorAlert message={error} />
   if (!finding) return null
 
-  const { breakdown } = finding.calculationBreakdown
+  const breakdown = finding.calculationBreakdown
+  // P1 below the usual threshold of 70 can only come from the KEV override rule
+  const kevOverride = finding.priority === 'P1' && finding.riskScore < 70 && finding.vulnerability.kevStatus
 
   const colour = finding.riskScore >= 70 ? '#EF4444' : finding.riskScore >= 40 ? '#F59E0B' : '#10B981'
 
@@ -151,7 +153,7 @@ export function FindingDetail() {
                 <span style={{ color: 'var(--muted)' }}>Final score</span>
                 <span style={{ fontWeight: 700, color: colour, fontSize: '18px' }}>{Math.round(finding.riskScore)}</span>
               </div>
-              {finding.calculationBreakdown.kevOverride && (
+              {kevOverride && (
                 <div style={{ marginTop: '12px', padding: '10px 14px', background: 'rgba(239,68,68,.06)', border: '1px solid rgba(239,68,68,.2)', borderRadius: 'var(--radius)', fontFamily: 'var(--mono)', fontSize: '10px', color: '#EF4444' }}>
                   P1 assigned via KEV override (CISA confirmed exploitation + score ≥ 40)
                 </div>

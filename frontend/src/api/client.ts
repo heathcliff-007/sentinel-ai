@@ -81,13 +81,9 @@ export const findings = {
 
 // ── Reports ───────────────────────────────────────────────────────────────────
 export const reports = {
-  htmlUrl: () => {
-    const token = getToken()
-    return `${BASE}/reports/html${token ? `?token=${token}` : ''}`
-  },
   openHtml: () => {
     const token = getToken()
-    const headers = token ? { Authorization: `Bearer ${token}` } : {}
+    const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}
     fetch(`${BASE}/reports/html`, { headers })
       .then((r) => r.text())
       .then((html) => {

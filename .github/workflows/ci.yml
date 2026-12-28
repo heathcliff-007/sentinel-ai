@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run build
+      - run: npm test
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run build
+
+  local-run:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Follow the README quick start
+        run: |
+          printf 'DATABASE_URL="file:./data/sentinel.db"\nJWT_SECRET="%s"\nPORT=4000\nNODE_ENV=development\n' "$(openssl rand -hex 32)" > .env
+          npm ci
+          npx prisma generate
+          npm run db:push
+          npm run db:seed
+          npm run dev > server.log 2>&1 &
+          for i in $(seq 30); do curl -sf localhost:4000/api/health && break; sleep 1; done
+      - name: Log in and open a finding
+        run: |
+          TOKEN=$(curl -sf -H 'Content-Type: application/json' -d '{"email":"demo@sentinel.local","password":"Demo1234!"}' localhost:4000/api/auth/login | jq -er .token)
+          ID=$(curl -sf -H "Authorization: Bearer $TOKEN" localhost:4000/api/findings | jq -er '.[0].id')
+          curl -sf -H "Authorization: Bearer $TOKEN" localhost:4000/api/findings/$ID | jq -e '.calculationBreakdown.cvss.weightedValue'
+          curl -sf localhost:4000/api/assets/template.csv | head -1 | grep '^name,owner'
+      - if: failure()
+        run: cat server.log
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start with Docker Compose
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" > .env
+          docker compose up --build -d
+          for i in $(seq 60); do curl -sf localhost:4000/api/health && break; sleep 2; done
+      - name: Register through the web server
+        run: |
+          curl -sf localhost:5173/ | grep -i '<div id="root"'
+          curl -sf -H 'Content-Type: application/json' -d '{"name":"CI Test","email":"ci@example.com","password":"CiTest1234!"}' localhost:5173/api/auth/register | jq -e .token > /dev/null
+      - if: failure()
+        run: docker compose logs

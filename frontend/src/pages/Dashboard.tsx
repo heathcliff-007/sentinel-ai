@@ -5,7 +5,7 @@ import {
   PieChart, Pie, Cell, Legend,
 } from 'recharts'
 import { findings as findingsApi, type DashboardStats } from '../api/client'
-import { Badge, Card, CardHeader, CardTitle, CardBody, Spinner, ErrorAlert } from '../components/ui'
+import { Card, CardHeader, CardTitle, CardBody, Spinner, ErrorAlert } from '../components/ui'
 
 const SEV_CFG: Record<string, string> = {
   CRITICAL: '#F43F5E', HIGH: '#F59E0B', MEDIUM: '#EAB308', LOW: '#10B981',
